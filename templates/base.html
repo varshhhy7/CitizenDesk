@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Smart Sachivalayam Service Portal</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
 </head>
 <body>
     <header class="topbar">
@@ -18,15 +18,15 @@
         <nav>
             {% if current_user %}
                 <span class="user-pill">{{ current_user.role }}</span>
-                <a class="{% if request.url.path == '/dashboard' %}active{% endif}" href="{{ url_for('dashboard') }}">Dashboard</a>
-                <a class="{% if request.url.path == '/complaints' %}active{% endif}" href="{{ url_for('complaints') }}">Complaints</a>
-                <a class="{% if request.url.path == '/applications' %}active{% endif}" href="{{ url_for('applications') }}">Applications</a>
-                <a class="{% if request.url.path == '/tracking' %}active{% endif}" href="{{ url_for('tracking') }}">Track</a>
-                <a class="{% if request.url.path == '/profile' %}active{% endif}" href="{{ url_for('profile') }}">Profile</a>
+                <a class="{% if request.url.path == '/dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a class="{% if request.url.path == '/complaints' %}active{% endif %}" href="{{ url_for('complaints') }}">Complaints</a>
+                <a class="{% if request.url.path == '/applications' %}active{% endif %}" href="{{ url_for('applications') }}">Applications</a>
+                <a class="{% if request.url.path == '/tracking' %}active{% endif %}" href="{{ url_for('tracking') }}">Track</a>
+                <a class="{% if request.url.path == '/profile' %}active{% endif %}" href="{{ url_for('profile') }}">Profile</a>
                 <a href="{{ url_for('logout') }}">Logout</a>
             {% else %}
-                <a class="{% if request.url.path == '/login' %}active{% endif}" href="{{ url_for('login') }}">Login</a>
-                <a class="{% if request.url.path == '/register' %}active{% endif}" href="{{ url_for('register') }}">Register</a>
+                <a class="{% if request.url.path == '/login' %}active{% endif %}" href="{{ url_for('login') }}">Login</a>
+                <a class="{% if request.url.path == '/register' %}active{% endif %}" href="{{ url_for('register') }}">Register</a>
             {% endif %}
         </nav>
     </header>
