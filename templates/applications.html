@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Service Applications</h1>
+<div class="page-heading">
+    <h1>Service Applications</h1>
+    <p>Apply for government services and keep application decisions visible from submission to closure.</p>
+</div>
 
 {% if current_user.role == "citizen" %}
 <div class="card">
-    <h2>Apply for Government Service</h2>
+    <h2>Apply for a Government Service</h2>
     <form method="post" enctype="multipart/form-data" class="grid-form">
         <label>Service
             <select name="service_id" required>
@@ -21,7 +24,7 @@
 {% endif %}
 
 <div class="card">
-    <h2>Application Records</h2>
+    <h2>Application Queue</h2>
     <form method="get" class="filters">
         <input name="search" value="{{ search }}" placeholder="{% if current_user.role == 'citizen' %}Application ID{% else %}Application ID or mobile{% endif %}">
         <select name="status">

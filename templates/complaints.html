@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Complaints</h1>
+<div class="page-heading">
+    <h1>Complaints</h1>
+    <p>Submit, search, assign, merge, and update citizen complaints from one queue.</p>
+</div>
 
 {% if current_user.role == "citizen" %}
 <div class="card">
-    <h2>Submit Complaint</h2>
+    <h2>Submit a Complaint</h2>
     <form method="post" enctype="multipart/form-data" class="grid-form">
         <label>Category
             <select name="category_id" required>
@@ -24,7 +27,7 @@
 {% endif %}
 
 <div class="card">
-    <h2>Complaint Records</h2>
+    <h2>Complaint Queue</h2>
     <form method="get" class="filters">
         <input name="search" value="{{ search }}" placeholder="{% if current_user.role == 'citizen' %}Complaint ID{% else %}Complaint ID or mobile{% endif %}">
         <select name="category">

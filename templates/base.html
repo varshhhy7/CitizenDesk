@@ -12,20 +12,21 @@
             <span class="emblem">AP</span>
             <div>
                 <strong>Smart Sachivalayam</strong>
-                <small>Citizen Service Portal</small>
+                <small>Service Operations Portal</small>
             </div>
         </div>
         <nav>
             {% if current_user %}
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('complaints') }}">Complaints</a>
-                <a href="{{ url_for('applications') }}">Applications</a>
-                <a href="{{ url_for('tracking') }}">Track</a>
-                <a href="{{ url_for('profile') }}">Profile</a>
+                <span class="user-pill">{{ current_user.role }}</span>
+                <a class="{% if request.url.path == '/dashboard' %}active{% endif}" href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a class="{% if request.url.path == '/complaints' %}active{% endif}" href="{{ url_for('complaints') }}">Complaints</a>
+                <a class="{% if request.url.path == '/applications' %}active{% endif}" href="{{ url_for('applications') }}">Applications</a>
+                <a class="{% if request.url.path == '/tracking' %}active{% endif}" href="{{ url_for('tracking') }}">Track</a>
+                <a class="{% if request.url.path == '/profile' %}active{% endif}" href="{{ url_for('profile') }}">Profile</a>
                 <a href="{{ url_for('logout') }}">Logout</a>
             {% else %}
-                <a href="{{ url_for('login') }}">Login</a>
-                <a href="{{ url_for('register') }}">Register</a>
+                <a class="{% if request.url.path == '/login' %}active{% endif}" href="{{ url_for('login') }}">Login</a>
+                <a class="{% if request.url.path == '/register' %}active{% endif}" href="{{ url_for('register') }}">Register</a>
             {% endif %}
         </nav>
     </header>
@@ -44,7 +45,7 @@
     </main>
 
     <footer>
-        Smart Sachivalayam Service Portal | Built with Flask and SQLite
+        Smart Sachivalayam Service Portal | FastAPI and SQLite
     </footer>
 </body>
 </html>
