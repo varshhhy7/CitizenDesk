@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Profile</h1>
+<section class="two-column">
+    <form method="post" class="card grid-form">
+        <input type="hidden" name="form_name" value="profile">
+        <h2 class="wide">Edit Profile</h2>
+        <label>Name<input name="name" value="{{ user.name }}" required></label>
+        <label>Mobile<input name="mobile" value="{{ user.mobile }}" required></label>
+        <label>Village<input name="village" value="{{ user.village or '' }}"></label>
+        <label>Ward<input name="ward" value="{{ user.ward or '' }}"></label>
+        <label class="wide">Address<textarea name="address">{{ user.address or "" }}</textarea></label>
+        <button type="submit">Save Profile</button>
+    </form>
+    <form method="post" class="card form-card">
+        <input type="hidden" name="form_name" value="password">
+        <h2>Change Password</h2>
+        <label>Old Password<input type="password" name="old_password" required></label>
+        <label>New Password<input type="password" name="new_password" minlength="6" required></label>
+        <button type="submit">Change Password</button>
+    </form>
+</section>
+{% endblock %}

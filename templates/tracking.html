@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Track Request</h1>
+<form method="post" class="card search-panel">
+    <label>Complaint ID or Application ID
+        <input name="tracking_id" placeholder="CMP-000001 or APP-000001" required>
+    </label>
+    <button type="submit">Track Status</button>
+</form>
+
+{% if result %}
+<div class="card">
+    <h2>Tracking Result</h2>
+    <div class="details-grid">
+        <div><strong>ID</strong><span>{{ result.complaint_id if result.complaint_id is defined else result.application_id }}</span></div>
+        <div><strong>Type</strong><span>{{ result.category_name if result.category_name is defined else result.service_name }}</span></div>
+        <div><strong>Status</strong><span class="badge {{ result.status|lower|replace(' ', '-') }}">{{ result.status }}</span></div>
+        <div><strong>Remarks</strong><span>{{ result.remarks or "No remarks yet" }}</span></div>
+    </div>
+</div>
+<div class="card">
+    <h2>Status History</h2>
+    <table>
+        <thead><tr><th>Status</th><th>Remarks</th><th>Updated By</th><th>Time</th></tr></thead>
+        <tbody>
+            {% for item in history %}
+                <tr><td>{{ item.status }}</td><td>{{ item.remarks or "-" }}</td><td>{{ item.changed_by_name or "System" }}</td><td>{{ item.changed_at }}</td></tr>
+            {% else %}
+                <tr><td colspan="4">No history found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="card">
+    <h2>Uploaded Documents</h2>
+    {% if documents %}
+        <ul class="doc-list">
+            {% for doc in documents %}
+                <li><a href="{{ url_for('uploaded_file', filename=doc.filename) }}" target="_blank">{{ doc.original_name }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">No documents uploaded.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: smart-sachivalayam-portal
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/database.db
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+    disk:
+      name: sachivalayam-data
+      mountPath: /var/data
+      sizeGB: 1

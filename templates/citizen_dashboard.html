@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Citizen Dashboard</h1>
+<div class="stats">
+    <div class="card stat"><span>{{ stats.total_complaints }}</span>Total Complaints</div>
+    <div class="card stat"><span>{{ stats.active_complaints }}</span>Active Complaints</div>
+    <div class="card stat"><span>{{ stats.completed_complaints }}</span>Completed Complaints</div>
+    <div class="card stat"><span>{{ stats.applications }}</span>Service Applications</div>
+</div>
+<div class="actions">
+    <a class="button" href="{{ url_for('complaints') }}">Submit Complaint</a>
+    <a class="button secondary" href="{{ url_for('applications') }}">Apply for Service</a>
+    <a class="button light" href="{{ url_for('tracking') }}">Track Request</a>
+</div>
+<h2>Notifications</h2>
+<div class="card">
+    {% if notifications %}
+        <ul class="notice-list">
+            {% for note in notifications %}
+                <li class="{% if not note.is_read %}unread{% endif %}">
+                    <span>{{ note.message }}</span>
+                    <small>{{ note.created_at }}</small>
+                    {% if not note.is_read %}
+                        <form method="post" action="{{ url_for('mark_notification_read', notification_id=note.id) }}">
+                            <button class="small" type="submit">Mark Read</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">No notifications yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

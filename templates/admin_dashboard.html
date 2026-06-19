@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Administrator Dashboard</h1>
+<div class="stats">
+    <div class="card stat"><span>{{ stats.users }}</span>Total Users</div>
+    <div class="card stat"><span>{{ stats.complaints }}</span>Total Complaints</div>
+    <div class="card stat"><span>{{ stats.applications }}</span>Total Applications</div>
+    <div class="card stat"><span>{{ stats.pending }}</span>Pending Requests</div>
+    <div class="card stat"><span>{{ stats.resolved }}</span>Resolved Requests</div>
+</div>
+
+<section class="two-column">
+    <div class="card">
+        <h2>Add Officer</h2>
+        <form method="post" action="{{ url_for('add_officer') }}" class="stacked">
+            <input name="name" placeholder="Officer name" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input name="mobile" placeholder="Mobile" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <input name="village" placeholder="Village" required>
+            <input name="ward" placeholder="Ward" required>
+            <textarea name="address" placeholder="Office address" required></textarea>
+            <button type="submit">Add Officer</button>
+        </form>
+    </div>
+    <div class="card officer-card">
+        <h2>Officer Accounts</h2>
+        <div class="officer-list">
+            {% for officer in officers %}
+                <div class="officer-row">
+                    <div class="officer-identity">
+                        <strong>{{ officer.name }}</strong>
+                        <small>{{ officer.email }}</small>
+                        <small>{{ officer.mobile }}</small>
+                    </div>
+                    <form method="post" action="{{ url_for('edit_officer', officer_id=officer.id) }}" class="officer-edit-form">
+                        <input name="name" value="{{ officer.name }}" required>
+                        <input name="mobile" value="{{ officer.mobile }}" required>
+                        <input name="village" value="{{ officer.village or '' }}" required>
+                        <input name="ward" value="{{ officer.ward or '' }}" required>
+                        <textarea name="address" required>{{ officer.address or "" }}</textarea>
+                        <input type="password" name="password" placeholder="New password optional">
+                        <button class="small" type="submit">Save</button>
+                    </form>
+                    <form method="post" action="{{ url_for('delete_officer', officer_id=officer.id) }}" class="officer-remove-form">
+                        <button class="danger-btn small" type="submit">Remove</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="muted">No officers found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="two-column">
+    <div class="card">
+        <h2>Complaint Categories</h2>
+        <form method="post" action="{{ url_for('add_category', kind='complaint') }}" class="inline-form">
+            <input name="name" placeholder="New category" required>
+            <button>Add</button>
+        </form>
+        {% for category in complaint_categories %}
+            <form method="post" action="{{ url_for('toggle_category', kind='complaint', category_id=category.id) }}" class="row-form">
+                <span>{{ category.name }}</span>
+                <button class="small">{{ "Deactivate" if category.active else "Activate" }}</button>
+            </form>
+        {% endfor %}
+    </div>
+    <div class="card">
+        <h2>Service Categories</h2>
+        <form method="post" action="{{ url_for('add_category', kind='service') }}" class="inline-form">
+            <input name="name" placeholder="New service" required>
+            <button>Add</button>
+        </form>
+        {% for category in service_categories %}
+            <form method="post" action="{{ url_for('toggle_category', kind='service', category_id=category.id) }}" class="row-form">
+                <span>{{ category.name }}</span>
+                <button class="small">{{ "Deactivate" if category.active else "Activate" }}</button>
+            </form>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="card">
+    <h2>Recent Audit Logs</h2>
+    <table>
+        <thead><tr><th>User</th><th>Action</th><th>Details</th><th>Time</th></tr></thead>
+        <tbody>
+            {% for log in logs %}
+                <tr><td>{{ log.name or "System" }}</td><td>{{ log.action }}</td><td>{{ log.details }}</td><td>{{ log.created_at }}</td></tr>
+            {% else %}
+                <tr><td colspan="4">No audit logs yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

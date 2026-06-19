@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Officer Dashboard</h1>
+<div class="stats">
+    <div class="card stat"><span>{{ stats.pending }}</span>Pending Requests</div>
+    <div class="card stat"><span>{{ stats.completed }}</span>Completed Requests</div>
+    <div class="card stat"><span>{{ stats.duplicates }}</span>Duplicate Complaints</div>
+    <div class="card stat"><span>{{ stats.apps }}</span>Applications Awaiting Approval</div>
+</div>
+<div class="actions">
+    <a class="button" href="{{ url_for('complaints') }}">Review Complaints</a>
+    <a class="button secondary" href="{{ url_for('applications') }}">Review Applications</a>
+</div>
+{% endblock %}

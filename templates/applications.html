@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Service Applications</h1>
+
+{% if current_user.role == "citizen" %}
+<div class="card">
+    <h2>Apply for Government Service</h2>
+    <form method="post" enctype="multipart/form-data" class="grid-form">
+        <label>Service
+            <select name="service_id" required>
+                {% for service in services %}
+                    <option value="{{ service.id }}">{{ service.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="wide">Application Details<textarea name="details" required placeholder="Enter family, income, caste, pension, or welfare details needed by the office."></textarea></label>
+        <label class="wide">Supporting Documents<input type="file" name="documents" multiple></label>
+        <button type="submit">Submit Application</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Application Records</h2>
+    <form method="get" class="filters">
+        <input name="search" value="{{ search }}" placeholder="{% if current_user.role == 'citizen' %}Application ID{% else %}Application ID or mobile{% endif %}">
+        <select name="status">
+            <option value="">All Statuses</option>
+            {% for status in statuses %}
+                <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Search</button>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Service</th><th>Citizen</th><th>Status</th><th>Officer</th><th>Remarks</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            {% for application in applications %}
+                <tr>
+                    <td><strong>{{ application.application_id }}</strong><br><small>{{ application.created_at }}</small></td>
+                    <td>{{ application.service_name }}<br><small>{{ application.details }}</small></td>
+                    <td>{{ application.citizen_name }}<br><small>{{ application.mobile }}</small></td>
+                    <td><span class="badge {{ application.status|lower|replace(' ', '-') }}">{{ application.status }}</span></td>
+                    <td>{{ application.officer_name or "Not assigned" }}</td>
+                    <td>{{ application.remarks or "-" }}</td>
+                    <td>
+                        {% if current_user.role in ["officer", "admin"] %}
+                            <form method="post" action="{{ url_for('update_application', application_id=application.id) }}" class="mini-form">
+                                <select name="status">
+                                    {% for status in statuses %}
+                                        <option value="{{ status }}" {% if application.status == status %}selected{% endif %}>{{ status }}</option>
+                                    {% endfor %}
+                                </select>
+                                <textarea name="remarks" placeholder="Citizen remarks">{{ application.remarks or "" }}</textarea>
+                                <button class="small" type="submit">Update</button>
+                            </form>
+                        {% else %}
+                            <a class="button small light" href="{{ url_for('tracking') }}">Track</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7">No applications found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
