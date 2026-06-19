@@ -1,42 +1,37 @@
 # Smart Sachivalayam Service Portal
 
-A beginner-friendly Flask and SQLite web application for citizens, Sachivalayam officers, and administrators.
+Smart Sachivalayam is a FastAPI and SQLite web portal for local citizen service delivery. It gives citizens a single place to submit complaints, apply for government services, upload supporting documents, and track status updates, while officers and administrators manage review workflows from role-based dashboards.
 
 ## Features
 
-- Citizen registration and session-based login
-- Citizen dashboard, profile editing, and password change
-- Complaint submission with document uploads and IDs like `CMP-000001`
-- Government service applications with IDs like `APP-000001`
-- Status tracking, officer remarks, notifications, and document viewing
-- Officer complaint/application review, assignment, filtering, and status updates
-- Duplicate complaint handling with master complaints and linked reporters
-- Administrator statistics, officer management, category management, and audit logs
-- SQLite database with foreign keys and clear table relationships
+- Citizen registration, login, profile management, and password updates
+- Complaint submission with generated IDs such as `CMP-000001`
+- Service application submission with generated IDs such as `APP-000001`
+- Document uploads for complaints and applications
+- Status tracking with officer remarks and history
+- Officer dashboards for reviewing, assigning, updating, and merging complaints
+- Duplicate complaint linking with shared citizen notifications
+- Administrator dashboard for officer accounts, categories, and audit logs
+- SQLite persistence with automatic schema creation and seed data
+- Render-ready deployment configuration with persistent disk support
 
-## Demo Logins
+## Tech Stack
 
-- Administrator: `admin@sachivalayam.local` / `admin123`
-- Officer: `officer@sachivalayam.local` / `officer123`
-
-## Run Locally
-
-```bash
-pip install -r requirements.txt
-python app.py
-```
-
-Open `http://127.0.0.1:5000` in your browser.
+- Python 3
+- FastAPI
+- Uvicorn
+- Jinja2 templates
+- SQLite
+- Werkzeug password hashing utilities
 
 ## Project Structure
 
 ```text
-project/
+.
 |-- app.py
 |-- requirements.txt
 |-- render.yaml
 |-- Procfile
-|-- database.db
 |-- templates/
 |-- static/
 |   |-- style.css
@@ -44,48 +39,76 @@ project/
 `-- README.md
 ```
 
-The database is created automatically on first run. The app also seeds the required complaint categories, service categories, one administrator, and one officer.
+The application creates the database automatically on first request. Uploaded files are stored in `static/uploads/` locally unless `UPLOAD_FOLDER` is configured.
 
-## Deploy on Render
+## Local Setup
 
-Render's Flask deployment uses:
+Create and activate a virtual environment:
 
-```bash
-pip install -r requirements.txt
-gunicorn app:app
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-### Option 1: Blueprint Deploy
+Install dependencies:
 
-1. Push this `project` folder to a GitHub repository.
-2. In Render, choose **New +** then **Blueprint**.
-3. Select the repository that contains `render.yaml`.
-4. Render will use the included `render.yaml` file.
+```powershell
+python -m pip install -r requirements.txt
+```
 
-The blueprint config creates:
+Run the application:
 
-- Python web service
-- `gunicorn app:app` start command
-- Generated `SECRET_KEY`
-- Persistent disk mounted at `/var/data`
-- SQLite database at `/var/data/database.db`
-- Uploaded documents at `/var/data/uploads`
+```powershell
+python app.py
+```
 
-### Option 2: Manual Web Service
+Open the portal at:
 
-1. Push this project to GitHub.
-2. In Render, choose **New +** then **Web Service**.
-3. Select your GitHub repository.
-4. Set:
-   - Runtime: `Python 3`
-   - Build Command: `pip install -r requirements.txt`
-   - Start Command: `gunicorn app:app`
-5. Add environment variables:
-   - `SECRET_KEY`: any long random secret value
-   - `DATABASE_PATH`: `/var/data/database.db`
-   - `UPLOAD_FOLDER`: `/var/data/uploads`
-6. Add a persistent disk:
-   - Mount path: `/var/data`
-   - Size: `1 GB`
+```text
+http://127.0.0.1:5000
+```
 
-Important: SQLite and uploaded files need a persistent disk on Render. Without a disk, Render's normal filesystem can be reset during restarts or deploys.
+You can also run it directly with Uvicorn:
+
+```powershell
+uvicorn app:app --reload --host 127.0.0.1 --port 5000
+```
+
+## Demo Accounts
+
+The app seeds these accounts automatically when the database is created:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@sachivalayam.local` | `admin123` |
+| Officer | `officer@sachivalayam.local` | `officer123` |
+
+Citizens can create their own accounts from the registration page.
+
+## Environment Variables
+
+| Variable | Description | Default |
+| --- | --- | --- |
+| `SECRET_KEY` | Session signing secret. Use a strong value in production. | `change-this-secret-key-before-deployment` |
+| `DATABASE_PATH` | SQLite database file path. | `./database.db` |
+| `UPLOAD_FOLDER` | Directory for uploaded documents. | `./static/uploads` |
+| `PORT` | Port used when running `python app.py`. | `5000` |
+
+## Deployment
+
+The included `render.yaml` provisions a Render web service with:
+
+- FastAPI served by Uvicorn
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
+- Persistent SQLite database path: `/var/data/database.db`
+- Persistent upload directory: `/var/data/uploads`
+
+SQLite and uploads require a persistent disk in production. Without one, service restarts or redeploys can reset local data.
+
+## Development Notes
+
+- `database.db` is ignored by git because it is runtime data.
+- `static/uploads/.gitkeep` is committed so the upload directory exists after cloning.
+- Form posts use server-rendered FastAPI routes and Jinja templates.
+- Keep generated secrets, uploaded files, and local database copies out of commits.
